@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git init *)",
+      "Bash(git config *)",
+      "Bash(go get *)",
+      "Bash(npm create *)",
+      "Bash(npm install *)",
+      "Bash(git add *)"
+    ]
+  }
+}
