@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   build: {
-    outDir: '../backend/internal/embed/dist',
+    outDir: '../internal/internal/embed/dist',
     emptyOutDir: true,
   },
   server: {

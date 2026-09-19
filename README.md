@@ -16,32 +16,32 @@ A lightweight full-stack template with React Admin frontend and Go Echo backend,
 
 ```
 admin-web-tpm/
-├── frontend/                    # React Admin frontend
+├── web/                           # React Admin frontend
 │   ├── public/
 │   ├── src/
-│   │   ├── components/         # React components
-│   │   ├── providers/          # AuthProvider, dataProvider
-│   │   ├── pages/              # Admin pages (Dashboard, CRUD resources)
-│   │   ├── App.tsx             # Main app component
-│   │   └── main.tsx            # Entry point
+│   │   ├── components/            # React components
+│   │   ├── providers/             # AuthProvider, dataProvider
+│   │   ├── pages/                 # Admin pages (Dashboard, CRUD resources)
+│   │   ├── App.tsx                # Main app component
+│   │   └── main.tsx               # Entry point
 │   ├── package.json
-│   └── vite.config.ts          # Vite config (outputs to backend)
-├── backend/                    # Go Echo backend
+│   └── vite.config.ts             # Vite config (outputs to backend)
+├── internal/                      # Go Echo backend
 │   ├── cmd/
 │   │   └── server/
-│   │       └── main.go         # Application entry point
+│   │       └── main.go            # Application entry point
 │   ├── internal/
-│   │   ├── api/                # HTTP handlers, middleware
-│   │   ├── auth/               # JWT auth logic
-│   │   ├── models/             # Database models (User, etc.)
-│   │   ├── config/             # Configuration loading (pflag + JSON)
-│   │   ├── embed/              # Embedded filesystem for frontend assets
-│   │   └── db/                 # Database connection & migrations
+│   │   ├── api/                   # HTTP handlers, middleware
+│   │   ├── auth/                  # JWT auth logic
+│   │   ├── models/                # Database models (User, etc.)
+│   │   ├── config/                # Configuration loading (pflag + JSON)
+│   │   ├── embed/                 # Embedded filesystem for web assets
+│   │   └── db/                    # Database connection & migrations
 │   ├── go.mod
 │   └── go.sum
-├── Dockerfile                  # Multi-stage Docker build
-├── docker-compose.yml          # Container orchestration
-├── Makefile                    # Build automation
+├── Dockerfile                     # Multi-stage Docker build
+├── docker-compose.yml             # Container orchestration
+├── build.sh                       # Build automation
 └── README.md
 ```
 
@@ -58,12 +58,12 @@ admin-web-tpm/
 1. **Install dependencies:**
 
 ```bash
-# Frontend
-cd frontend
+# Web
+cd web
 npm install
 
 # Backend
-cd ../backend
+cd ../internal
 go mod download
 ```
 
@@ -71,11 +71,11 @@ go mod download
 
 ```bash
 # Terminal 1 - Start Go backend
-cd backend
+cd internal
 go run ./cmd/server
 
-# Terminal 2 - Start frontend dev server (with API proxy)
-cd frontend
+# Terminal 2 - Start web dev server (with API proxy)
+cd web
 npm run dev
 ```
 
@@ -90,12 +90,12 @@ Default login credentials:
 Build the complete application with embedded assets:
 
 ```bash
-make build-all
+./build.sh
 ```
 
 This will:
-1. Build the frontend with Vite
-2. Output frontend assets to `backend/internal/embed/dist/`
+1. Build the web frontend with Vite
+2. Output web assets to `internal/internal/embed/dist/`
 3. Build the Go binary with embedded assets
 4. Create `./bin/server` (single binary)
 
@@ -110,8 +110,7 @@ Run the production server:
 Build and run with Docker:
 
 ```bash
-make docker-build
-make docker-run
+./build.sh docker
 ```
 
 Or directly:
@@ -194,16 +193,12 @@ Include the JWT token in the Authorization header:
 Authorization: Bearer <your-jwt-token>
 ```
 
-## Makefile Targets
+## Build Script
 
-- `make build-prod` - Build frontend for production
-- `make build-backend` - Build Go binary
-- `make build-all` - Build everything
-- `make run-dev` - Start development servers
-- `make run-prod` - Run production binary
-- `make clean` - Clean build artifacts
-- `make docker-build` - Build Docker image
-- `make docker-run` - Run Docker container
+- `./build.sh` / `./build.sh all` - Build everything (web + backend)
+- `./build.sh run` - Start development servers
+- `./build.sh clean` - Clean build artifacts
+- `./build.sh docker` - Build and run Docker container
 
 ## Development
 
@@ -215,10 +210,10 @@ The frontend uses:
 - **TypeScript** - Type safety
 
 Key files:
-- `frontend/src/App.tsx` - Main React Admin setup
-- `frontend/src/providers/authProvider.tsx` - JWT authentication
-- `frontend/src/providers/dataProvider.ts` - API data provider
-- `frontend/src/pages/users.tsx` - User CRUD example
+- `web/src/App.tsx` - Main React Admin setup
+- `web/src/providers/authProvider.tsx` - JWT authentication
+- `web/src/providers/dataProvider.ts` - API data provider
+- `web/src/pages/users.tsx` - User CRUD example
 
 ### Backend Development
 
@@ -230,17 +225,17 @@ The backend uses:
 - **embed** - Frontend asset embedding
 
 Key files:
-- `backend/cmd/server/main.go` - Server entry point
-- `backend/internal/config/config.go` - Configuration system
-- `backend/internal/api/` - API handlers and middleware
-- `backend/internal/auth/` - Authentication logic
-- `backend/internal/models/` - Database models
+- `internal/cmd/server/main.go` - Server entry point
+- `internal/internal/config/config.go` - Configuration system
+- `internal/internal/api/` - API handlers and middleware
+- `internal/internal/auth/` - Authentication logic
+- `internal/internal/models/` - Database models
 
 ### Adding New Resources
 
 To add a new CRUD resource:
 
-1. **Backend** (`backend/internal/models/`):
+1. **Backend** (`internal/internal/models/`):
    ```go
    type Resource struct {
        ID        uint      `gorm:"primarykey" json:"id"`
@@ -249,13 +244,13 @@ To add a new CRUD resource:
    }
    ```
 
-2. **Backend** (`backend/internal/api/`):
+2. **Backend** (`internal/internal/api/`):
    - Add CRUD handlers (List, Get, Create, Update, Delete)
 
-3. **Frontend** (`frontend/src/pages/`):
+3. **Frontend** (`web/src/pages/`):
    - Create React Admin views similar to `users.tsx`
 
-4. **Frontend** (`frontend/src/App.tsx`):
+4. **Frontend** (`web/src/App.tsx`):
    ```tsx
    <Resource name="resources" list={ResourceList} ... />
    ```
@@ -269,7 +264,7 @@ The application uses SQLite with GORM. To switch to PostgreSQL or MySQL:
    go get gorm.io/driver/postgres
    ```
 
-2. Update `backend/internal/db/db.go`:
+2. Update `internal/internal/db/db.go`:
    ```go
    import "gorm.io/driver/postgres"
    // ...

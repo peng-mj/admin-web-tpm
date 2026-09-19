@@ -1,0 +1,9 @@
+# Build artifacts
+bin/
+
+# Runtime artifacts (generated on first run)
+internal/config.json
+internal/data/
+
+# Stray npm artifacts (npm install was run at repo root by mistake)
+/package-lock.json

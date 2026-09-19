@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 
 	"admin-web-tpm/internal/models"
-	"gorm.io/driver/sqlite"
+	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 )
@@ -42,7 +42,7 @@ func Initialize(dbPath string) error {
 		admin := models.User{
 			Username: "admin",
 			Email:    "admin@example.com",
-			Password: "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy", // admin123
+			Password: "$2a$10$kejblYb6YHqrx5l16hKieOY8oDOdDFx.UPEicQKmdiNcsa6oW9tXW", // admin123
 			Role:     "admin",
 			Active:   true,
 		}
